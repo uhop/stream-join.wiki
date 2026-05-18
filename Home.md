@@ -1,19 +1,44 @@
+<!-- markdownlint-disable first-line-heading -->
+
 # Dashboard
 
 [![Node.js CI][node-ci-img]][node-ci-url]
 [![NPM version][npm-img]][npm-url]
 
-[![Known Vulnerabilities][snyk-img]][snyk-url]
-[![Dependencies][deps-img]][deps-url]
-[![devDependencies][dev-deps-img]][dev-deps-url]
+[npm-img]: https://img.shields.io/npm/v/stream-join.svg
+[npm-url]: https://npmjs.org/package/stream-join
+[node-ci-img]: https://github.com/uhop/stream-join/actions/workflows/tests.yml/badge.svg
+[node-ci-url]: https://github.com/uhop/stream-join/actions/workflows/tests.yml
 
-[npm-img]:      https://img.shields.io/npm/v/stream-join.svg
-[npm-url]:      https://npmjs.org/package/stream-join
-[deps-img]:     https://img.shields.io/david/uhop/stream-join.svg
-[deps-url]:     https://david-dm.org/uhop/stream-join
-[dev-deps-img]: https://img.shields.io/david/dev/uhop/stream-join.svg
-[dev-deps-url]: https://david-dm.org/uhop/stream-join?type=dev
-[node-ci-img]:  https://github.com/uhop/stream-join/workflows/Node.js%20CI/badge.svg?branch=master
-[node-ci-url]:  https://github.com/uhop/stream-join/actions?query=workflow%3A%22Node.js+CI%22
-[snyk-img]:     https://snyk.io/test/github/uhop/stream-join/badge.svg?targetFile=package.json
-[snyk-url]:     https://snyk.io/test/github/uhop/stream-join?targetFile=package.json
+# About
+
+`stream-join` joins values from multiple object-mode [Readable](https://nodejs.org/api/stream.html#stream_readable_streams) streams into a single object-mode `Readable`, while properly handling [backpressure](https://nodejs.org/en/learn/modules/backpressuring-in-streams). Per round, one value is pulled from each non-ended input stream; ended streams contribute `null`. An optional `joinItems` callback combines per-round values into zero or more output values.
+
+`stream-join` is a lightweight micro-package built on [`stream-chain`](https://www.npmjs.com/package/stream-chain) — its sole runtime dependency. It is a sibling to [`stream-fork`](https://www.npmjs.com/package/stream-fork) and [`stream-json`](https://www.npmjs.com/package/stream-json) in the same family. Distributed under the New BSD license.
+
+# Documentation
+
+- [join()](./join) &mdash; the only public function, full API reference.
+- [Release notes](./Release-notes) &mdash; detailed change history.
+
+# Installation
+
+```bash
+npm i stream-join
+```
+
+# Quick example
+
+```js
+import join from 'stream-join';
+import {Readable} from 'node:stream';
+
+const result = join([Readable.from([1, 2, 3]), Readable.from(['a', 'b', 'c'])]);
+result.on('data', x => console.log(x));
+// [1, 'a'], [2, 'b'], [3, 'c']
+```
+
+# Engines
+
+- Node.js 22+ (matches the `stream-chain` matrix).
+- Bun and Deno are tested via the `tape-six` test suite (`npm run test:bun`, `npm run test:deno`).
