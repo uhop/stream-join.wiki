@@ -53,7 +53,9 @@ Backpressure flows through `stream-chain`'s `readableFrom`: rounds are pulled on
 
 ## Error handling
 
-If any input stream emits `'error'`, that error is propagated to the output's `'error'` event with the original value preserved. Node's async-iterator on a Readable normally rejects pending `.next()` calls with `AbortError` after destruction; `join()` attaches a side-listener on each input stream before creating iterators to capture the original error value, then re-throws it from the generator. The handlers are removed via the generator's `finally` block.
+If any input stream emits `'error'`, that error is propagated to the output's `'error'` event with the original value preserved. Node's async-iterator on a Readable normally rejects pending `.next()` calls with `AbortError` after destruction; `join()` attaches a side-listener on each input stream before creating iterators to capture the original error value, then re-throws it from the generator. The handlers are removed via the generator's `finally` block, and any non-drained iterators are closed via `iter.return()` so the underlying streams release their internal listeners.
+
+If multiple streams error in the same round, only the first-in-position error reaches the output. (The lookup is positional: `errors.find(e => e)`.) Errors from later positions are observable via direct `'error'` listeners on the input streams themselves.
 
 ## Examples
 
@@ -63,9 +65,7 @@ If any input stream emits `'error'`, that error is propagated to the output's `'
 import join from 'stream-join';
 import {Readable} from 'node:stream';
 
-join([Readable.from([1, 2, 3]), Readable.from(['a', 'b', 'c'])]).on('data', x =>
-  console.log(x)
-);
+join([Readable.from([1, 2, 3]), Readable.from(['a', 'b', 'c'])]).on('data', x => console.log(x));
 // [1, 'a'], [2, 'b'], [3, 'c']
 ```
 
