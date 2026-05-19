@@ -12,13 +12,25 @@
 
 # About
 
-`stream-join` joins values from multiple object-mode [Readable](https://nodejs.org/api/stream.html#stream_readable_streams) streams into a single object-mode `Readable`, while properly handling [backpressure](https://nodejs.org/en/learn/modules/backpressuring-in-streams). Per round, one value is pulled from each non-ended input stream; ended streams contribute `null`. An optional `joinItems` callback combines per-round values into zero or more output values.
+`stream-join` is a toolkit of N→1 stream combinators — combine values from multiple object-mode [Readable](https://nodejs.org/api/stream.html#stream_readable_streams) streams into a single object-mode `Readable`, with proper [backpressure](https://nodejs.org/en/learn/modules/backpressuring-in-streams) handling. Four primitives cover the four useful control-flow shapes; a small set of helpers compose them into common merge patterns.
 
-`stream-join` is a lightweight micro-package built on [`stream-chain`](https://www.npmjs.com/package/stream-chain) — its sole runtime dependency. It is a sibling to [`stream-fork`](https://www.npmjs.com/package/stream-fork) and [`stream-json`](https://www.npmjs.com/package/stream-json) in the same family. Distributed under the New BSD license.
+`stream-join` is a lightweight micro-package built on [`stream-chain`](https://www.npmjs.com/package/stream-chain) and [`nano-binary-search`](https://www.npmjs.com/package/nano-binary-search) — its only runtime dependencies. It is a sibling to [`stream-fork`](https://www.npmjs.com/package/stream-fork) and [`stream-json`](https://www.npmjs.com/package/stream-json) in the same family. Distributed under the New BSD license.
 
 # Documentation
 
-- [join()](./join) &mdash; the only public function, full API reference.
+## Main components
+
+- [zip](./zip) &mdash; symmetric advance: one value per non-ended stream per round, combined via `joinItems`. The default export — `require('stream-join')` returns this.
+- [select](./select) &mdash; asymmetric advance: user's `pick(items)` chooses one slot per round from a buffer of up to `windowSize × N` items.
+- [race](./race) &mdash; emit-as-ready: whichever stream resolves first wins each round. No buffering across rounds.
+- [concat](./concat) &mdash; sequential drain: stream 0, then 1, …, then N-1.
+
+## Helpers
+
+- [utils (pickFirst, pickMin, sortedInsert, mergeSorted)](./utils) &mdash; helpers under `stream-join/utils/` that compose with `select` to express k-way merge of sorted streams, priority-queue merge, drift-tolerant merge.
+
+## Other
+
 - [Release notes](./Release-notes) &mdash; detailed change history.
 
 # Installation
@@ -30,11 +42,10 @@ npm i stream-join
 # Quick example
 
 ```js
-import join from 'stream-join';
+import zip from 'stream-join';
 import {Readable} from 'node:stream';
 
-const result = join([Readable.from([1, 2, 3]), Readable.from(['a', 'b', 'c'])]);
-result.on('data', x => console.log(x));
+zip([Readable.from([1, 2, 3]), Readable.from(['a', 'b', 'c'])]).on('data', x => console.log(x));
 // [1, 'a'], [2, 'b'], [3, 'c']
 ```
 
