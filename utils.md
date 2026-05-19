@@ -15,11 +15,21 @@ All helpers operate on **item values** (not slot objects); the helper unwraps `s
 const pickFirst = require('stream-join/utils/pick-first');
 ```
 
-```js
-const pickFirst = () => 0;
+### Signature
+
+```ts
+declare const pickFirst: () => number;
 ```
 
-Constant-time picker. Pair with `sortedInsert` — when the buffer is maintained in sorted order, the slot to emit is always at index 0, so the picker is O(1) with zero comparisons.
+### Parameters
+
+(none)
+
+### Return value
+
+The integer `0`, regardless of input. Constant-time, no allocations.
+
+Pair with `sortedInsert` — when the buffer is maintained in sorted order, the slot to emit is always at index 0, so the picker is O(1) with zero comparisons.
 
 ### Example
 
@@ -31,19 +41,25 @@ See [`mergeSorted`](#mergesorted), which is `select + pickFirst + sortedInsert` 
 const pickMin = require('stream-join/utils/pick-min');
 ```
 
-```js
-const pickMin = lessFn => items => {
-  let min = 0;
-  for (let i = 1; i < items.length; ++i) {
-    if (lessFn(items[i].item, items[min].item)) min = i;
-  }
-  return min;
-};
+### Signature
+
+```ts
+declare function pickMin<T>(lessFn: (a: T, b: T) => boolean): (items: readonly Slot<T>[]) => number;
 ```
 
-Linear-scan min picker. `lessFn(a, b)` returns `true` if `a` should come before `b`. The helper applies it to `slot.item` internally so the same comparator can drive `sortedInsert` if both are wired in.
+### Parameters
 
-O(items.length) per pick. Cache-friendly, branch-predictable, zero allocations. For typical numbers (N=2–20, windowSize=1–4), this is dozens of comparisons per emit — invisible compared to the I/O cost of an `await` on a Readable.
+- **`lessFn(a, b)`** — comparator on item values. Returns `true` if `a` should come before `b` (i.e., `a < b`). Must be a strict-weak-order predicate.
+
+### Return value
+
+A picker function suitable for [`select`](./select)'s `pick` option. The returned function takes:
+
+- **`items`** — read-only buffer of `Slot<T>` (`{item, index}`) shown to the picker.
+
+…and returns the index of the slot whose `item` is the smallest per `lessFn`. Ties resolve to the first occurrence.
+
+The picker is O(items.length) per call: linear scan over the buffer, no allocations, branch-predictable. For typical N (2–20) and `windowSize` (1–4), this is dozens of comparisons per emit — invisible compared to the I/O cost of an `await` on a Readable.
 
 ### Example
 
@@ -61,9 +77,33 @@ select([s1, s2, s3], {pick: pickMin((a, b) => a.priority < b.priority)});
 const sortedInsert = require('stream-join/utils/sorted-insert');
 ```
 
-Returns an `insert` callback that maintains the slot buffer in sorted order. Uses [`nano-binary-search`](https://www.npmjs.com/package/nano-binary-search) to find the insertion point.
+### Signature
+
+```ts
+declare function sortedInsert<T>(
+  lessFn: (a: T, b: T) => boolean
+): (items: Slot<T>[], newSlot: Slot<T>, lastPos?: number) => void;
+```
+
+### Parameters
+
+- **`lessFn(a, b)`** — comparator on item values. Returns `true` if `a` should come before `b`. Must be a strict-weak-order predicate.
+
+### Return value
+
+An `insert` callback suitable for [`select`](./select)'s `insert` option. The returned function takes:
+
+- **`items`** — the mutable slot buffer maintained in sorted order.
+- **`newSlot`** — the freshly-pulled slot to insert.
+- **`lastPos`** — `undefined` during initial fill (grow the buffer; the helper splices the slot in at its sorted position), or the index of the slot just emitted (refill in place; length unchanged).
+
+…and returns nothing (mutates `items` in place).
 
 **Smart-replace optimization.** On post-pick refill, the helper detects when the new slot belongs at the same logical position as the just-removed one — in which case it does an in-place replace (one assignment) instead of two `splice` calls. This is the common case for sorted streams: a sorted stream's next item is usually "close to" the previous one in global key order, so the new slot's position often matches `lastPos`.
+
+Built on [`nano-binary-search`](https://www.npmjs.com/package/nano-binary-search) for the insertion-point lookup.
+
+### Example
 
 ```js
 import {Readable} from 'node:stream';
@@ -92,15 +132,34 @@ select([Readable.from([1, 4, 7]), Readable.from([2, 5, 8]), Readable.from([3, 6,
 const mergeSorted = require('stream-join/utils/merge-sorted');
 ```
 
-Umbrella helper combining `select + pickFirst + sortedInsert(lessFn)`. The headline k-way-merge operation for sorted streams:
+### Signature
+
+```ts
+declare function mergeSorted<T>(
+  streams: readonly Readable[],
+  lessFn: (a: T, b: T) => boolean,
+  options?: MergeSortedOptions
+): TypedReadable<T>;
+
+interface MergeSortedOptions extends ReadableOptions {
+  windowSize?: number; // default 1
+}
+```
+
+### Parameters
+
+- **`streams`** — non-empty array of object-mode `Readable` streams. Each is expected to be sorted per `lessFn` (or locally disordered within `windowSize`).
+- **`lessFn(a, b)`** — comparator on item values. Returns `true` if `a` should come before `b`. Same shape and convention as `pickMin` / `sortedInsert`.
+- **`options`** — optional. `ReadableOptions` plus `windowSize` (default `1`; positive integer; larger values tolerate that many items of local disorder per stream).
+
+### Return value
+
+An object-mode `Readable` that emits the merged sequence in sorted order per `lessFn`. Propagates `'error'` events from any input stream with the original value preserved; ends when every input stream has ended.
+
+Equivalent to:
 
 ```js
-const mergeSorted = (streams, lessFn, options) =>
-  select(streams, {
-    ...options,
-    pick: pickFirst,
-    insert: sortedInsert(lessFn)
-  });
+select(streams, {...options, pick: pickFirst, insert: sortedInsert(lessFn)});
 ```
 
 ### Examples

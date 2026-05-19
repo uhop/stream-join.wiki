@@ -79,6 +79,12 @@ const defaultRemove = (items, lastPos) => items.splice(lastPos, 1);
 
 Per-stream buffer depth. Must be a positive integer. For most use cases the default (1) is right. Larger values tolerate local disorder in input streams — the picker sees up to `N × windowSize` candidates per round and can recover global ordering even when individual streams have local jitter.
 
+## Return value
+
+An object-mode `Readable` that emits one value per round (`items[pos].item` for the slot `pick` returned). Output element type is the union of the input streams' value types — `TypedReadable<T>` for homogeneous input, the union for heterogeneous, `unknown` for untyped `Readable[]`.
+
+The output ends when every input stream has ended (`items.length` reaches 0) or `pick` returns a stop signal. If any input stream emits `'error'`, the output emits `'error'` with the original error value and is destroyed.
+
 ## Lifecycle
 
 ### Initial fill
