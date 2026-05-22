@@ -12,15 +12,15 @@
 
 # About
 
-`stream-join` is a toolkit of N→1 stream combinators — combine values from multiple object-mode [Readable](https://nodejs.org/api/stream.html#stream_readable_streams) streams into a single object-mode `Readable`, with proper [backpressure](https://nodejs.org/en/learn/modules/backpressuring-in-streams) handling. Four primitives cover the four useful control-flow shapes; a small set of helpers compose them into common merge patterns.
+`stream-join` is a toolkit of N→1 stream combinators — combine values from multiple streams into one, with proper backpressure handling. Four primitives cover the four useful control-flow shapes; a small set of helpers compose them into common merge patterns. Two flavors share a single algorithm per component: Node Streams ([`Readable`](https://nodejs.org/api/stream.html#stream_readable_streams)) via `stream-join`, Web Streams ([`ReadableStream`](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream)) via `stream-join/web`.
 
-`stream-join` is a lightweight micro-package built on [`stream-chain`](https://www.npmjs.com/package/stream-chain) and [`nano-binary-search`](https://www.npmjs.com/package/nano-binary-search) — its only runtime dependencies. It is a sibling to [`stream-fork`](https://www.npmjs.com/package/stream-fork) and [`stream-json`](https://www.npmjs.com/package/stream-json) in the same family. Distributed under the New BSD license.
+`stream-join` is a lightweight ESM micro-package built on [`stream-chain`](https://www.npmjs.com/package/stream-chain) and [`nano-binary-search`](https://www.npmjs.com/package/nano-binary-search) — its only runtime dependencies. It is a sibling to [`stream-fork`](https://www.npmjs.com/package/stream-fork) and [`stream-json`](https://www.npmjs.com/package/stream-json) in the same family. Distributed under the New BSD license.
 
 # Documentation
 
 ## Main components
 
-- [zip](./zip) &mdash; symmetric advance: one value per non-ended stream per round, combined via `joinItems`. The default export — `require('stream-join')` returns this.
+- [zip](./zip) &mdash; symmetric advance: one value per non-ended stream per round, combined via `joinItems`. The default export — `import zip from 'stream-join'` returns this.
 - [select](./select) &mdash; asymmetric advance: user's `pick(items)` chooses one slot per round from a buffer of up to `windowSize × N` items.
 - [race](./race) &mdash; emit-as-ready: whichever stream resolves first wins each round. No buffering across rounds.
 - [concat](./concat) &mdash; sequential drain: stream 0, then 1, …, then N-1.

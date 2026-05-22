@@ -40,7 +40,7 @@ If you need a specific order, you want [`select`](./select) (with a comparator-b
 ### Merging live event streams
 
 ```js
-import race from 'stream-join/race';
+import race from 'stream-join/race.js';
 
 race([logStreamA, logStreamB, logStreamC]).on('data', event => process(event));
 // Whichever stream produces an event first gets that event emitted first.
@@ -50,7 +50,7 @@ race([logStreamA, logStreamB, logStreamC]).on('data', event => process(event));
 ### All values appear (eventually)
 
 ```js
-import race from 'stream-join/race';
+import race from 'stream-join/race.js';
 import {Readable} from 'node:stream';
 
 const a = Readable.from(['a1', 'a2', 'a3']);
@@ -92,7 +92,7 @@ If any input stream emits `'error'` while race is consuming it, the error propag
 
 ```js
 import chain from 'stream-chain';
-import race from 'stream-join/race';
+import race from 'stream-join/race.js';
 
 chain([race([liveStreamA, liveStreamB, liveStreamC]), event => normalize(event), writeStream]);
 ```

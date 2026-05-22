@@ -57,7 +57,7 @@ If you want every input stream's puller attached upfront (e.g., to ensure all so
 ### Joining file chunks in order
 
 ```js
-import concat from 'stream-join/concat';
+import concat from 'stream-join/concat.js';
 import fs from 'node:fs';
 
 concat([
@@ -106,7 +106,7 @@ If you want to skip failing streams instead of aborting, wrap each input stream 
 
 ```js
 import chain from 'stream-chain';
-import concat from 'stream-join/concat';
+import concat from 'stream-join/concat.js';
 
 chain([concat([batch1, batch2, batch3]), record => normalize(record), writeStream]);
 ```

@@ -139,8 +139,8 @@ while (items.length > 0) {
 ### Priority-queue merge with default insert
 
 ```js
-import select from 'stream-join/select';
-import pickMin from 'stream-join/utils/pick-min';
+import select from 'stream-join/select.js';
+import pickMin from 'stream-join/utils/pick-min.js';
 
 // Emit smallest value first across all streams. Default insert replaces at lastPos,
 // so the array doesn't stay sorted — pickMin's linear scan is what does the work.
@@ -150,9 +150,9 @@ select([s1, s2, s3], {pick: pickMin((a, b) => a < b)}).on('data', x => console.l
 ### K-way merge of sorted streams (recommended pattern)
 
 ```js
-import select from 'stream-join/select';
-import pickFirst from 'stream-join/utils/pick-first';
-import sortedInsert from 'stream-join/utils/sorted-insert';
+import select from 'stream-join/select.js';
+import pickFirst from 'stream-join/utils/pick-first.js';
+import sortedInsert from 'stream-join/utils/sorted-insert.js';
 
 const less = (a, b) => a < b;
 select([sortedS1, sortedS2, sortedS3], {pick: pickFirst, insert: sortedInsert(less)});
@@ -161,7 +161,7 @@ select([sortedS1, sortedS2, sortedS3], {pick: pickFirst, insert: sortedInsert(le
 Or use the one-line umbrella:
 
 ```js
-import mergeSorted from 'stream-join/utils/merge-sorted';
+import mergeSorted from 'stream-join/utils/merge-sorted.js';
 mergeSorted([sortedS1, sortedS2, sortedS3], (a, b) => a < b);
 ```
 
@@ -203,7 +203,7 @@ select([s1, s2, s3], {
 
 ```js
 import chain from 'stream-chain';
-import mergeSorted from 'stream-join/utils/merge-sorted';
+import mergeSorted from 'stream-join/utils/merge-sorted.js';
 
 chain([
   mergeSorted([sortedS1, sortedS2], (a, b) => a.timestamp < b.timestamp),

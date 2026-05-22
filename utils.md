@@ -12,7 +12,7 @@ All helpers operate on **item values** (not slot objects); the helper unwraps `s
 ## `pickFirst`
 
 ```js
-const pickFirst = require('stream-join/utils/pick-first');
+import pickFirst from 'stream-join/utils/pick-first.js';
 ```
 
 ### Signature
@@ -38,7 +38,7 @@ See [`mergeSorted`](#mergesorted), which is `select + pickFirst + sortedInsert` 
 ## `pickMin`
 
 ```js
-const pickMin = require('stream-join/utils/pick-min');
+import pickMin from 'stream-join/utils/pick-min.js';
 ```
 
 ### Signature
@@ -64,8 +64,8 @@ The picker is O(items.length) per call: linear scan over the buffer, no allocati
 ### Example
 
 ```js
-import select from 'stream-join/select';
-import pickMin from 'stream-join/utils/pick-min';
+import select from 'stream-join/select.js';
+import pickMin from 'stream-join/utils/pick-min.js';
 
 // Priority-queue merge: emit the smallest value available each round.
 select([s1, s2, s3], {pick: pickMin((a, b) => a.priority < b.priority)});
@@ -74,7 +74,7 @@ select([s1, s2, s3], {pick: pickMin((a, b) => a.priority < b.priority)});
 ## `sortedInsert`
 
 ```js
-const sortedInsert = require('stream-join/utils/sorted-insert');
+import sortedInsert from 'stream-join/utils/sorted-insert.js';
 ```
 
 ### Signature
@@ -107,9 +107,9 @@ Built on [`nano-binary-search`](https://www.npmjs.com/package/nano-binary-search
 
 ```js
 import {Readable} from 'node:stream';
-import select from 'stream-join/select';
-import pickFirst from 'stream-join/utils/pick-first';
-import sortedInsert from 'stream-join/utils/sorted-insert';
+import select from 'stream-join/select.js';
+import pickFirst from 'stream-join/utils/pick-first.js';
+import sortedInsert from 'stream-join/utils/sorted-insert.js';
 
 const less = (a, b) => a < b;
 
@@ -129,7 +129,7 @@ select([Readable.from([1, 4, 7]), Readable.from([2, 5, 8]), Readable.from([3, 6,
 ## `mergeSorted`
 
 ```js
-const mergeSorted = require('stream-join/utils/merge-sorted');
+import mergeSorted from 'stream-join/utils/merge-sorted.js';
 ```
 
 ### Signature
@@ -167,7 +167,7 @@ select(streams, {...options, pick: pickFirst, insert: sortedInsert(lessFn)});
 #### K-way merge of sorted streams
 
 ```js
-import mergeSorted from 'stream-join/utils/merge-sorted';
+import mergeSorted from 'stream-join/utils/merge-sorted.js';
 import {Readable} from 'node:stream';
 
 mergeSorted(

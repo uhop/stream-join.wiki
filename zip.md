@@ -1,6 +1,6 @@
 # `zip(streams[, options])`
 
-> The main component, exported as the package default. `require('stream-join')` returns this function. Internally the function is named `zip` (positional zip semantics); the export-as-default keeps the 1.x naming working — `const join = require('stream-join')` is the same function, just named at the call site.
+> The main component, exported as the package default. `import zip from 'stream-join'` returns this function — and `import join from 'stream-join'` is the same (1.x naming still works). For Web Streams: `import zip from 'stream-join/web'` — same options surface, `ReadableStream` in/out instead of `Readable`.
 
 Symmetric N→1 combine. Per round, pulls one value from every non-ended input stream concurrently via `Promise.all`; ended streams contribute `null` to the round's items array. The user's `joinItems(sink, items)` callback combines per-round values into zero or more output values (each yielded individually).
 
@@ -38,7 +38,7 @@ Default: `(sink, items) => sink.push(items)` (emits the per-round items array as
 
 #### `skipEvents`
 
-Accepted for backwards compatibility with 1.x. **No-op in 2.x** &mdash; errors are always propagated via the internal stream-puller's error path. The option remains in the type signature so callers that pass `{skipEvents: true}` for legacy reasons do not get a TypeScript error.
+Accepted for backwards compatibility with 1.x. **No-op in 2.x** &mdash; errors are always propagated via the runtime puller's error path. The option remains in the type signature so callers that pass `{skipEvents: true}` for legacy reasons do not get a TypeScript error.
 
 ## Return value
 
@@ -57,7 +57,7 @@ Backpressure flows through `stream-chain`'s `readableFrom`: rounds are pulled on
 
 ## Error handling
 
-If any input stream emits `'error'`, that error is propagated to the output's `'error'` event with the original value preserved. The internal stream-puller (event-based wrapper, not `[Symbol.asyncIterator]()`) listens for `'error'` directly and surfaces the original value through its Promise rejection — no `AbortError` wrap.
+If any input stream emits `'error'`, that error is propagated to the output's `'error'` event with the original value preserved. The runtime puller (`stream-chain/utils/streamPuller.js` on the Node side, `webStreamPuller.js` on the Web side) surfaces the original value through its Promise rejection — no `AbortError` wrap.
 
 If multiple streams error in the same round, only the first-in-position error reaches the output. Errors from later positions are observable via direct `'error'` listeners on the input streams themselves.
 
