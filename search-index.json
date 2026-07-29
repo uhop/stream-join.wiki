@@ -1,0 +1,882 @@
+{
+  "v": 1,
+  "site": {
+    "name": "stream-join wiki",
+    "urlTemplate": "https://github.com/uhop/stream-join/wiki/{page}",
+    "fragments": true
+  },
+  "docs": [
+    {
+      "id": 0,
+      "page": "Home",
+      "title": "stream-join",
+      "heading": "stream-join",
+      "anchor": "stream-join",
+      "text": "[![Node.js CI][node-ci-img]][node-ci-url] [![NPM version][npm-img]][npm-url] [npm-img]: https://img.shields.io/npm/v/stream-join.svg [npm-url]: https://npmjs.org/package/stream-join [node-ci-img]: https://github.com/uhop/stream-join/actions/workflows/tests.yml/badge.svg [node-ci-url]: https://github.com/uhop/stream-join/actions/workflows/tests.yml"
+    },
+    {
+      "id": 1,
+      "page": "Home",
+      "title": "stream-join",
+      "heading": "About",
+      "anchor": "about",
+      "text": "stream-join is a toolkit of N→1 stream combinators — combine values from multiple streams into one, with proper backpressure handling. Four primitives cover the four useful control-flow shapes; a small set of helpers compose them into common merge patterns. Two flavors share a single algorithm per component: Node Streams (Readable) via stream-join, Web Streams (ReadableStream) via stream-join/web. stream-join is a lightweight ESM micro-package built on stream-chain and nano-binary-search — its only runtime dependencies. It is a sibling to stream-fork and stream-json in the same family. Distributed under the New BSD license."
+    },
+    {
+      "id": 2,
+      "page": "Home",
+      "title": "stream-join",
+      "heading": "Search",
+      "anchor": "search",
+      "text": "🔍 Search this wiki — ranked, deep-linked search via wiki-search; install the bookmarklet to search in place. Fallback: GitHub wiki search."
+    },
+    {
+      "id": 3,
+      "page": "Home",
+      "title": "stream-join",
+      "heading": "Documentation",
+      "anchor": "documentation",
+      "text": "Documentation"
+    },
+    {
+      "id": 4,
+      "page": "Home",
+      "title": "stream-join",
+      "heading": "Main components",
+      "anchor": "main-components",
+      "text": "zip — symmetric advance: one value per non-ended stream per round, combined via joinItems. The default export — import zip from 'stream-join' returns this. select — asymmetric advance: user's pick(items) chooses one slot per round from a buffer of up to windowSize × N items. race — emit-as-ready: whichever stream resolves first wins each round. No buffering across rounds. concat — sequential drain: stream 0, then 1, …, then N-1."
+    },
+    {
+      "id": 5,
+      "page": "Home",
+      "title": "stream-join",
+      "heading": "Helpers",
+      "anchor": "helpers",
+      "text": "utils (pickFirst, pickMin, sortedInsert, mergeSorted) — helpers under stream-join/utils/ that compose with select to express k-way merge of sorted streams, priority-queue merge, drift-tolerant merge."
+    },
+    {
+      "id": 6,
+      "page": "Home",
+      "title": "stream-join",
+      "heading": "Other",
+      "anchor": "other",
+      "text": "Release notes — detailed change history."
+    },
+    {
+      "id": 7,
+      "page": "Home",
+      "title": "stream-join",
+      "heading": "Installation",
+      "anchor": "installation",
+      "text": "npm i stream-join"
+    },
+    {
+      "id": 8,
+      "page": "Home",
+      "title": "stream-join",
+      "heading": "Quick example",
+      "anchor": "quick-example",
+      "text": "import zip from 'stream-join'; import {Readable} from 'node:stream'; zip([Readable.from([1, 2, 3]), Readable.from(['a', 'b', 'c'])]).on('data', x => console.log(x)); // [1, 'a'], [2, 'b'], [3, 'c']"
+    },
+    {
+      "id": 9,
+      "page": "Home",
+      "title": "stream-join",
+      "heading": "Engines",
+      "anchor": "engines",
+      "text": "Node.js 22+ (matches the stream-chain matrix). Bun and Deno are tested via the tape-six test suite (npm run test:bun, npm run test:deno)."
+    },
+    {
+      "id": 10,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Release notes",
+      "anchor": "release-notes",
+      "text": "Release notes"
+    },
+    {
+      "id": 11,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "2.0.0 — multi-component, ESM, Node + Web",
+      "anchor": "200--multi-component-esm-node--web",
+      "text": "Major rewrite onto stream-chain ^4.0.2 with two flavors of every primitive."
+    },
+    {
+      "id": 12,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Behavior",
+      "anchor": "behavior",
+      "text": "Four primitives: zip (symmetric N-round combine, default export), select (asymmetric buffered pick), race (emit-as-ready), concat (sequential drain). 1.x's single join function is the 2.x zip. Each primitive ships in two flavors that share a single algorithm: Node Streams (stream-join, returns Readable) and Web Streams (stream-join/web, returns ReadableStream). The per-runtime wrappers are thin adapters around a shared src/generators/ .js factory. Helpers under src/utils/ (pickFirst, pickMin, sortedInsert, mergeSorted) compose with select to express k-way merge of sorted streams, priority-queue merge, drift-tolerant merge. The pickers and sortedInsert are shared between the Node and Web trees; mergeSorted has a Node version and a Web mirror. Per-round semantics for zip are unchanged from 1.x: one value per non-ended stream per round; ended streams contribute null; the output ends when every input has ended. The default joinItems(sink, items) still emits the per-round items array as a single output value. Errors from any input stream are propagated to the output with the original error value preserved. On the Node side this is the 'error' event; on the Web side it surfaces via the controller's error(). No AbortError wrapping."
+    },
+    {
+      "id": 13,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Breaking changes",
+      "anchor": "breaking-changes",
+      "text": "ESM-only (\"type\": \"module\"). 1.x was CommonJS. Node 22+ required. 1.x supported Node 10/12/14 via the old CI matrix. stream-chain is a runtime dependency. Was zero-dep in 1.x. Pinned to ^4.0.2; provides the runtime pullers (streamPuller, webStreamPuller) and readableFrom. nano-binary-search is a runtime dependency used by sortedInsert. skipEvents is a no-op. Accepted for backwards compatibility but does nothing — error propagation through the runtime pullers is always on. Subpath imports take explicit .js extensions (stream-join/select.js, not stream-join/select) — required by Node's strict ESM resolution."
+    },
+    {
+      "id": 14,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Adopted from the fleet conventions",
+      "anchor": "adopted-from-the-fleet-conventions",
+      "text": "src/ layout with hand-written .d.ts sidecars (typed via TypedReadable from stream-chain on the Node side; ReadableStream on the Web side). src/generators/ .js — pure runtime-neutral generator factories, consumed by both runtime wrappers. src/web/from-async-iterable.js — internal portable shim for ReadableStream.from (covers Bun 1.3.14, which doesn't yet ship the static method). Added: AGENTS.md, CLAUDE.md, .github/COPILOT-INSTRUCTIONS.md, byte-identical .windsurfrules / .cursorrules / .clinerules, llms.txt, llms-full.txt, ARCHITECTURE.md, LICENSE. Paired .claude/commands/ + .windsurf/workflows/ for ai-docs-update and release-check. Tests migrated to tape-six (.js + .ts typings tests); Web Streams variant exercised end-to-end in tests/test-web.js. CI: Node 22, 24, 26 on ubuntu-latest, windows-latest, macos-latest; actions/checkout@v6 + actions/setup-node@v6; runs ts-check + js-check in addition to tests. Added .github/dependabot.yml (npm + github-actions, weekly, grouped, npm versioning-strategy: increase-if-necessary). Added .github/FUNDING.yml. Wiki content refreshed and the wiki repository is mounted as a submodule in the package repo."
+    },
+    {
+      "id": 15,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "1.0.1 — technical release",
+      "anchor": "101--technical-release",
+      "text": "No functional changes; updated metadata. Safe to skip."
+    },
+    {
+      "id": 16,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "1.0.0 — initial release",
+      "anchor": "100--initial-release",
+      "text": "The first public release of stream-join. Hand-rolled object-mode Readable that joined values from multiple input Readables with manual pause/resume backpressure. Original use case: side-channel joining for stream-json."
+    },
+    {
+      "id": 17,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "concat(streams[, options])",
+      "anchor": "concatstreams-options",
+      "text": "N→1 sequential concatenation. Drains stream 0 fully, then stream 1, …, then stream N-1. Pullers are created lazily — only the currently-consumed stream has its puller attached — so streams that haven't started yet don't pre-buffer data."
+    },
+    {
+      "id": 18,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "Signature",
+      "anchor": "signature",
+      "text": "declare function concat ( streams: S, options?: concat.ConcatOptions ): TypedReadable >;"
+    },
+    {
+      "id": 19,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "Parameters",
+      "anchor": "parameters",
+      "text": "Parameters"
+    },
+    {
+      "id": 20,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "streams",
+      "anchor": "streams",
+      "text": "Non-empty array of object-mode Readable streams. Throws TypeError on empty."
+    },
+    {
+      "id": 21,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "options",
+      "anchor": "options",
+      "text": "Optional. Passed through to the underlying Readable (see Node's ReadableOptions); objectMode is always true."
+    },
+    {
+      "id": 22,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "Return value",
+      "anchor": "return-value",
+      "text": "An object-mode Readable that emits every value from stream 0 first, then every value from stream 1, …, then every value from stream N-1, in input order. Output element type is the union of the input streams' value types. The output ends when every input stream has ended. If any input stream errors, the output emits 'error' with the original error and is destroyed; later streams that haven't been started yet are never read."
+    },
+    {
+      "id": 23,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "Lazy puller behavior",
+      "anchor": "lazy-puller-behavior",
+      "text": "Unlike zip, select, and race (which create pullers for all N streams upfront), concat creates one puller at a time: async function generator() { for (let i = 0; i < n; ++i) { const puller = makeStreamPuller(streams[i]); try { while (true) { const r = await puller.next(); if (r.done) break; yield r.value; } } finally { puller.close(); } } } This matters when later streams are expensive to keep alive — e.g., streams attached to file handles, network sockets, or external processes. With lazy attachment, those resources aren't engaged until concat is ready to consume them. If you want every input stream's puller attached upfront (e.g., to ensure all sources are \"live\" before you start draining), use zip with a joinItems that handles the per-round output, or a one-shot select pattern."
+    },
+    {
+      "id": 24,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "Examples",
+      "anchor": "examples",
+      "text": "Examples"
+    },
+    {
+      "id": 25,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "Joining file chunks in order",
+      "anchor": "joining-file-chunks-in-order",
+      "text": "import concat from 'stream-join/concat.js'; import fs from 'node:fs'; concat([ fs.createReadStream('part-001.bin'), fs.createReadStream('part-002.bin'), fs.createReadStream('part-003.bin') ]).pipe(fs.createWriteStream('combined.bin')); (For non-objectMode byte streams, concat still works — it just emits buffers.)"
+    },
+    {
+      "id": 26,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "Heterogeneous value types",
+      "anchor": "heterogeneous-value-types",
+      "text": "concat([Readable.from([1, 2]), Readable.from(['a', 'b'])]).on('data', x => console.log(x)); // 1, 2, 'a', 'b'"
+    },
+    {
+      "id": 27,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "Empty streams in the middle are skipped",
+      "anchor": "empty-streams-in-the-middle-are-skipped",
+      "text": "concat([Readable.from([1, 2]), Readable.from([]), Readable.from([3, 4])]).on('data', x => console.log(x) ); // 1, 2, 3, 4"
+    },
+    {
+      "id": 28,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "Comparison with related operations",
+      "anchor": "comparison-with-related-operations",
+      "text": "Operation Order Behavior ---------------------------------------------------------- -------------------------------------- --------------------------------------------------------------------------- concat([s1, s2, s3]) s1 fully, then s2 fully, then s3 fully Sequential drain zip([s1, s2, s3]) Per-round combined All advance together; round-by-round race([s1, s2, s3]) Event-loop dependent Emit-as-ready, all advance in parallel select([s1, s2, s3]) with pickFirst and default insert Almost concat-like Exhausts streams in order they appear at index 0; not the same as concat! If you want \"stream 0, then stream 1, …\" sequential output, concat is the right primitive — it does exactly that with no surprises."
+    },
+    {
+      "id": 29,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "Error handling",
+      "anchor": "error-handling",
+      "text": "If any input stream emits 'error' while concat is consuming it, the error propagates to the output's 'error' event with the original value preserved (no AbortError wrap). Concat ends; streams beyond the failing one are never started. If you want to skip failing streams instead of aborting, wrap each input stream with a per-stream 'error' handler before passing to concat."
+    },
+    {
+      "id": 30,
+      "page": "concat",
+      "title": "concat(streams[, options])",
+      "heading": "Composition with stream-chain",
+      "anchor": "composition-with-stream-chain",
+      "text": "import chain from 'stream-chain'; import concat from 'stream-join/concat.js'; chain([concat([batch1, batch2, batch3]), record => normalize(record), writeStream]);"
+    },
+    {
+      "id": 31,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "race(streams[, options])",
+      "anchor": "racestreams-options",
+      "text": "N→1 emit-as-ready. All N input streams have a pull in flight at any moment; Promise.race selects whichever resolves first. Emit that value, restart the pull on that stream, loop. No buffering across rounds. Natural fit for merging live event streams where the output shouldn't be bounded by the slowest source. Different from zip (waits for all N per round) and select (waits for an initial fill, then picks from a buffer): race emits as soon as ANY stream has data."
+    },
+    {
+      "id": 32,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "Signature",
+      "anchor": "signature",
+      "text": "declare function race ( streams: S, options?: race.RaceOptions ): TypedReadable >;"
+    },
+    {
+      "id": 33,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "Parameters",
+      "anchor": "parameters",
+      "text": "Parameters"
+    },
+    {
+      "id": 34,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "streams",
+      "anchor": "streams",
+      "text": "Non-empty array of object-mode Readable streams. Throws TypeError on empty."
+    },
+    {
+      "id": 35,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "options",
+      "anchor": "options",
+      "text": "Optional. Passed through to the underlying Readable (see Node's ReadableOptions); objectMode is always true."
+    },
+    {
+      "id": 36,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "Return value",
+      "anchor": "return-value",
+      "text": "An object-mode Readable that emits values from the input streams in the order they resolve. Output element type is the union of the input streams' value types. The output ends when every input stream has ended. If any input stream errors, the output emits 'error' with the original error and is destroyed."
+    },
+    {
+      "id": 37,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "Order semantics",
+      "anchor": "order-semantics",
+      "text": "Output order is non-deterministic. It depends on how the input streams' 'data' events interleave in the event loop. For inputs that emit at predictable cadences (e.g., one per setTimeout), faster streams' values appear first; for inputs that all emit synchronously (e.g., Readable.from([...])), the order reflects the order Node's stream machinery schedules them, which is generally stream-creation order but is not contractually guaranteed. If you need a specific order, you want select (with a comparator-based pick), not race."
+    },
+    {
+      "id": 38,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "Examples",
+      "anchor": "examples",
+      "text": "Examples"
+    },
+    {
+      "id": 39,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "Merging live event streams",
+      "anchor": "merging-live-event-streams",
+      "text": "import race from 'stream-join/race.js'; race([logStreamA, logStreamB, logStreamC]).on('data', event => process(event)); // Whichever stream produces an event first gets that event emitted first. // A slow logStreamA doesn't block fast logStreamB."
+    },
+    {
+      "id": 40,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "All values appear (eventually)",
+      "anchor": "all-values-appear-eventually",
+      "text": "import race from 'stream-join/race.js'; import {Readable} from 'node:stream'; const a = Readable.from(['a1', 'a2', 'a3']); const b = Readable.from(['b1', 'b2']); const out = []; race([a, b]) .on('data', x => out.push(x)) .on('end', () => { // out contains all 5 values; order is event-loop-dependent console.log(out); });"
+    },
+    {
+      "id": 41,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "Heterogeneous value types",
+      "anchor": "heterogeneous-value-types",
+      "text": "race([numericStream, stringStream, objectStream]).on('data', value => { // value: number | string | { ... } });"
+    },
+    {
+      "id": 42,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "Comparison with select (windowSize=1, pickMin)",
+      "anchor": "comparison-with-select-windowsize1-pickmin",
+      "text": "Concern race select (windowSize=1, pickMin) ----------------------- -------------------------------- ------------------------------------- First emit As soon as ANY stream has data After ALL N streams have their first Bounded by slow stream? No Yes (initial fill awaits Promise.all) Output order Whatever the event loop produces User's comparator decides Cross-round buffering None None at windowSize=1 If you need \"use whatever's freshest,\" race is the right tool. If you need \"use the next in some defined order,\" select is."
+    },
+    {
+      "id": 43,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "Error handling",
+      "anchor": "error-handling",
+      "text": "If any input stream emits 'error' while race is consuming it, the error propagates to the output's 'error' event with the original value preserved (no AbortError wrap). The race ends, remaining pullers are closed."
+    },
+    {
+      "id": 44,
+      "page": "race",
+      "title": "race(streams[, options])",
+      "heading": "Composition with stream-chain",
+      "anchor": "composition-with-stream-chain",
+      "text": "import chain from 'stream-chain'; import race from 'stream-join/race.js'; chain([race([liveStreamA, liveStreamB, liveStreamC]), event => normalize(event), writeStream]);"
+    },
+    {
+      "id": 45,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "select(streams, options)",
+      "anchor": "selectstreams-options",
+      "text": "Asymmetric N→1 selection. After a parallel initial fill of up to windowSize items per stream, the steady-state loop calls the user's pick(items) per round to choose ONE slot to emit. That slot's source stream is then refilled (via insert, default: replace in place) or removed (via remove, default: splice) if it has exhausted. Loops until every stream is exhausted or pick returns a stop signal. Different from zip: zip advances all N streams per round and combines the values; select advances ONE stream per round and emits one item. The typical use cases are k-way merge of sorted streams, priority-queue merge, and drift-tolerant merge."
+    },
+    {
+      "id": 46,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Signature",
+      "anchor": "signature",
+      "text": "declare function select ( streams: S, options: select.SelectOptions ): TypedReadable >;"
+    },
+    {
+      "id": 47,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Slot shape",
+      "anchor": "slot-shape",
+      "text": "pick, insert, and remove all see a buffer of slot objects: interface Slot { item: T; // the value pulled from the source stream index: number; // position of the source stream in the streams array } items is read-only by contract. If a caller wants to transform values, they do it as a chain() step on the output — not by mutating slots inside callbacks."
+    },
+    {
+      "id": 48,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Parameters",
+      "anchor": "parameters",
+      "text": "Parameters"
+    },
+    {
+      "id": 49,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "streams",
+      "anchor": "streams",
+      "text": "Non-empty array of object-mode Readable streams. Throws TypeError on empty."
+    },
+    {
+      "id": 50,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "options.pick(items) => number (required)",
+      "anchor": "optionspickitems--number-required",
+      "text": "Returns the index in items of the slot to emit. The system then: Emits items[pos].item downstream. Pulls a new item from the source stream (streams[items[pos].index]). If the stream is not exhausted: calls insert(items, {item, index}, pos). If the stream is exhausted: calls remove(items, pos). When items.length === 0, emits end. Stop signals. If pick returns any of these, the merge ends immediately: undefined, null a number not in [0, items.length) — including negative, NaN, ±Infinity, non-integer A single Number.isInteger(pos) && pos >= 0 && pos < items.length check at the call site covers all of these. The user gets early termination (\"I've seen enough\") for free, and accidental bad returns fail closed (end the stream) rather than crash."
+    },
+    {
+      "id": 51,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "options.insert(items, newSlot, lastPos?) (optional)",
+      "anchor": "optionsinsertitems-newslot-lastpos-optional",
+      "text": "Mutates items in place. Two contexts, two contracts: Initial fill (lastPos === undefined). The hook MAY grow items by 1 — typically a push (default) or a sorted splice (sortedInsert). Post-pick refill (lastPos defined). The hook MUST keep items.length unchanged. Default: replace at lastPos. sortedInsert splices out at lastPos and in at the new sorted position (net length: zero). Default: const defaultInsert = (items, newSlot, lastPos) => { if (lastPos === undefined) items.push(newSlot); else items[lastPos] = newSlot; };"
+    },
+    {
+      "id": 52,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "options.remove(items, lastPos) (optional)",
+      "anchor": "optionsremoveitems-lastpos-optional",
+      "text": "Called when the source stream of items[lastPos] has just exhausted; the hook MUST decrease items.length by 1. Default: const defaultRemove = (items, lastPos) => items.splice(lastPos, 1);"
+    },
+    {
+      "id": 53,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "options.windowSize (optional, default 1)",
+      "anchor": "optionswindowsize-optional-default-1",
+      "text": "Per-stream buffer depth. Must be a positive integer. For most use cases the default (1) is right. Larger values tolerate local disorder in input streams — the picker sees up to N × windowSize candidates per round and can recover global ordering even when individual streams have local jitter."
+    },
+    {
+      "id": 54,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Return value",
+      "anchor": "return-value",
+      "text": "An object-mode Readable that emits one value per round (items[pos].item for the slot pick returned). Output element type is the union of the input streams' value types — TypedReadable for homogeneous input, the union for heterogeneous, unknown for untyped Readable[]. The output ends when every input stream has ended (items.length reaches 0) or pick returns a stop signal. If any input stream emits 'error', the output emits 'error' with the original error value and is destroyed."
+    },
+    {
+      "id": 55,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Lifecycle",
+      "anchor": "lifecycle",
+      "text": "Lifecycle"
+    },
+    {
+      "id": 56,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Initial fill",
+      "anchor": "initial-fill",
+      "text": "Parallel across streams, sequential within each stream: await Promise.all( streams.map(async (s, streamIndex) => { for (let i = 0; i < windowSize; ++i) { const r = await pullers[streamIndex].next(); if (r.done) { exhausted[streamIndex] = true; return; } insert(items, {item: r.value, index: streamIndex}, undefined); } }) ); Total wait is the slowest stream's windowSize pulls, not the sum across all streams."
+    },
+    {
+      "id": 57,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Steady state",
+      "anchor": "steady-state",
+      "text": "while (items.length > 0) { const pos = pick(items); if (!Number.isInteger(pos) || pos = items.length) return; const slot = items[pos]; yield slot.item; if (exhausted[slot.index]) { remove(items, pos); continue; } const r = await pullers[slot.index].next(); if (r.done) { exhausted[slot.index] = true; remove(items, pos); } else { insert(items, {item: r.value, index: slot.index}, pos); } }"
+    },
+    {
+      "id": 58,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Steady-state size",
+      "anchor": "steady-state-size",
+      "text": "items.length starts at up to N × windowSize after initial fill. As streams exhaust, remove shrinks it. Memory usage in the late game is bounded by liveStreams × windowSize, not N × windowSize."
+    },
+    {
+      "id": 59,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Examples",
+      "anchor": "examples",
+      "text": "Examples"
+    },
+    {
+      "id": 60,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Priority-queue merge with default insert",
+      "anchor": "priority-queue-merge-with-default-insert",
+      "text": "import select from 'stream-join/select.js'; import pickMin from 'stream-join/utils/pick-min.js'; // Emit smallest value first across all streams. Default insert replaces at lastPos, // so the array doesn't stay sorted — pickMin's linear scan is what does the work. select([s1, s2, s3], {pick: pickMin((a, b) => a console.log(x));"
+    },
+    {
+      "id": 61,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "K-way merge of sorted streams (recommended pattern)",
+      "anchor": "k-way-merge-of-sorted-streams-recommended-pattern",
+      "text": "import select from 'stream-join/select.js'; import pickFirst from 'stream-join/utils/pick-first.js'; import sortedInsert from 'stream-join/utils/sorted-insert.js'; const less = (a, b) => a a < b);"
+    },
+    {
+      "id": 62,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Drift-tolerant merge",
+      "anchor": "drift-tolerant-merge",
+      "text": "mergeSorted([s1, s2], (a, b) => a < b, {windowSize: 4}); // Tolerates up to 4 items of local disorder per stream."
+    },
+    {
+      "id": 63,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Early termination",
+      "anchor": "early-termination",
+      "text": "let emitted = 0; select([s1, s2], { pick: items => { if (++emitted > 100) return -1; // stop after 100 emissions return pickMin((a, b) => a < b)(items); } });"
+    },
+    {
+      "id": 64,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Custom remove hook (e.g., for external bookkeeping)",
+      "anchor": "custom-remove-hook-eg-for-external-bookkeeping",
+      "text": "const counts = {}; select([s1, s2, s3], { pick: pickMin((a, b) => a < b), remove(items, lastPos) { counts[items[lastPos].index] = (counts[items[lastPos].index] || 0) + 1; items.splice(lastPos, 1); } });"
+    },
+    {
+      "id": 65,
+      "page": "select",
+      "title": "select(streams, options)",
+      "heading": "Composition with stream-chain",
+      "anchor": "composition-with-stream-chain",
+      "text": "select() returns a plain Readable, so it slots naturally into a stream-chain pipeline: import chain from 'stream-chain'; import mergeSorted from 'stream-join/utils/merge-sorted.js'; chain([ mergeSorted([sortedS1, sortedS2], (a, b) => a.timestamp enrich(event), writeStream ]);"
+    },
+    {
+      "id": 66,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Helpers (stream-join/utils/)",
+      "anchor": "helpers-stream-joinutils",
+      "text": "The helpers compose with select to express common merge patterns. They live under src/utils/ in the source layout and import as stream-join/utils/ . All helpers operate on item values (not slot objects); the helper unwraps slot.item internally so the same comparator can be reused across helpers. pickFirst pickMin sortedInsert mergeSorted"
+    },
+    {
+      "id": 67,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "pickFirst",
+      "anchor": "pickfirst",
+      "text": "import pickFirst from 'stream-join/utils/pick-first.js';"
+    },
+    {
+      "id": 68,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Signature",
+      "anchor": "signature",
+      "text": "declare const pickFirst: () => number;"
+    },
+    {
+      "id": 69,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Parameters",
+      "anchor": "parameters",
+      "text": "(none)"
+    },
+    {
+      "id": 70,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Return value",
+      "anchor": "return-value",
+      "text": "The integer 0, regardless of input. Constant-time, no allocations. Pair with sortedInsert — when the buffer is maintained in sorted order, the slot to emit is always at index 0, so the picker is O(1) with zero comparisons."
+    },
+    {
+      "id": 71,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Example",
+      "anchor": "example",
+      "text": "See mergeSorted, which is select + pickFirst + sortedInsert glued together."
+    },
+    {
+      "id": 72,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "pickMin",
+      "anchor": "pickmin",
+      "text": "import pickMin from 'stream-join/utils/pick-min.js';"
+    },
+    {
+      "id": 73,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Signature",
+      "anchor": "signature-1",
+      "text": "declare function pickMin (lessFn: (a: T, b: T) => boolean): (items: readonly Slot []) => number;"
+    },
+    {
+      "id": 74,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Parameters",
+      "anchor": "parameters-1",
+      "text": "lessFn(a, b) — comparator on item values. Returns true if a should come before b (i.e., a < b). Must be a strict-weak-order predicate."
+    },
+    {
+      "id": 75,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Return value",
+      "anchor": "return-value-1",
+      "text": "A picker function suitable for select's pick option. The returned function takes: items — read-only buffer of Slot ({item, index}) shown to the picker. …and returns the index of the slot whose item is the smallest per lessFn. Ties resolve to the first occurrence. The picker is O(items.length) per call: linear scan over the buffer, no allocations, branch-predictable. For typical N (2–20) and windowSize (1–4), this is dozens of comparisons per emit — invisible compared to the I/O cost of an await on a Readable."
+    },
+    {
+      "id": 76,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Example",
+      "anchor": "example-1",
+      "text": "import select from 'stream-join/select.js'; import pickMin from 'stream-join/utils/pick-min.js'; // Priority-queue merge: emit the smallest value available each round. select([s1, s2, s3], {pick: pickMin((a, b) => a.priority < b.priority)});"
+    },
+    {
+      "id": 77,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "sortedInsert",
+      "anchor": "sortedinsert",
+      "text": "import sortedInsert from 'stream-join/utils/sorted-insert.js';"
+    },
+    {
+      "id": 78,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Signature",
+      "anchor": "signature-2",
+      "text": "declare function sortedInsert ( lessFn: (a: T, b: T) => boolean ): (items: Slot [], newSlot: Slot , lastPos?: number) => void;"
+    },
+    {
+      "id": 79,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Parameters",
+      "anchor": "parameters-2",
+      "text": "lessFn(a, b) — comparator on item values. Returns true if a should come before b. Must be a strict-weak-order predicate."
+    },
+    {
+      "id": 80,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Return value",
+      "anchor": "return-value-2",
+      "text": "An insert callback suitable for select's insert option. The returned function takes: items — the mutable slot buffer maintained in sorted order. newSlot — the freshly-pulled slot to insert. lastPos — undefined during initial fill (grow the buffer; the helper splices the slot in at its sorted position), or the index of the slot just emitted (refill in place; length unchanged). …and returns nothing (mutates items in place). Smart-replace optimization. On post-pick refill, the helper detects when the new slot belongs at the same logical position as the just-removed one — in which case it does an in-place replace (one assignment) instead of two splice calls. This is the common case for sorted streams: a sorted stream's next item is usually \"close to\" the previous one in global key order, so the new slot's position often matches lastPos. Built on nano-binary-search for the insertion-point lookup."
+    },
+    {
+      "id": 81,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Example",
+      "anchor": "example-2",
+      "text": "import {Readable} from 'node:stream'; import select from 'stream-join/select.js'; import pickFirst from 'stream-join/utils/pick-first.js'; import sortedInsert from 'stream-join/utils/sorted-insert.js'; const less = (a, b) => a console.log(x)); // 1, 2, 3, 4, 5, 6, 7, 8, 9"
+    },
+    {
+      "id": 82,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Note on pickMin + sortedInsert",
+      "anchor": "note-on-pickmin--sortedinsert",
+      "text": "Don't pair them. If the buffer is maintained in sorted order via sortedInsert, the smallest slot is always at index 0; pickMin's linear scan rediscovers what sort already knows. Use pickFirst instead — constant time, zero comparisons. The sortedInsert invariant carries correctness. pickMin is the right partner when the buffer is not maintained sorted (e.g., with the default replace-in-place insert)."
+    },
+    {
+      "id": 83,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "mergeSorted",
+      "anchor": "mergesorted",
+      "text": "import mergeSorted from 'stream-join/utils/merge-sorted.js';"
+    },
+    {
+      "id": 84,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Signature",
+      "anchor": "signature-3",
+      "text": "declare function mergeSorted ( streams: readonly Readable[], lessFn: (a: T, b: T) => boolean, options?: MergeSortedOptions ): TypedReadable ; interface MergeSortedOptions extends ReadableOptions { windowSize?: number; // default 1 }"
+    },
+    {
+      "id": 85,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Parameters",
+      "anchor": "parameters-3",
+      "text": "streams — non-empty array of object-mode Readable streams. Each is expected to be sorted per lessFn (or locally disordered within windowSize). lessFn(a, b) — comparator on item values. Returns true if a should come before b. Same shape and convention as pickMin / sortedInsert. options — optional. ReadableOptions plus windowSize (default 1; positive integer; larger values tolerate that many items of local disorder per stream)."
+    },
+    {
+      "id": 86,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Return value",
+      "anchor": "return-value-3",
+      "text": "An object-mode Readable that emits the merged sequence in sorted order per lessFn. Propagates 'error' events from any input stream with the original value preserved; ends when every input stream has ended. Equivalent to: select(streams, {...options, pick: pickFirst, insert: sortedInsert(lessFn)});"
+    },
+    {
+      "id": 87,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Examples",
+      "anchor": "examples",
+      "text": "Examples"
+    },
+    {
+      "id": 88,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "K-way merge of sorted streams",
+      "anchor": "k-way-merge-of-sorted-streams",
+      "text": "import mergeSorted from 'stream-join/utils/merge-sorted.js'; import {Readable} from 'node:stream'; mergeSorted( [Readable.from([1, 4, 7]), Readable.from([2, 5, 8]), Readable.from([3, 6, 9])], (a, b) => a console.log(x)); // 1, 2, 3, 4, 5, 6, 7, 8, 9"
+    },
+    {
+      "id": 89,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Mismatched stream lengths",
+      "anchor": "mismatched-stream-lengths",
+      "text": "mergeSorted( [Readable.from([1, 10, 100]), Readable.from([2]), Readable.from([3, 30])], (a, b) => a console.log(x)); // 1, 2, 3, 10, 30, 100"
+    },
+    {
+      "id": 90,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "Drift-tolerant merge",
+      "anchor": "drift-tolerant-merge",
+      "text": "// Stream 1's timestamps may be locally out of order by up to 3 positions; // windowSize: 4 gives the picker enough lookahead to recover global order. mergeSorted([s1, s2], (a, b) => a.timestamp < b.timestamp, {windowSize: 4});"
+    },
+    {
+      "id": 91,
+      "page": "utils",
+      "title": "Helpers (stream-join/utils/)",
+      "heading": "What's NOT in stream-join/utils/",
+      "anchor": "whats-not-in-stream-joinutils",
+      "text": "The following sorted-stream operations are out of scope for stream-join — they require or preserve sortedness in ways that fit better in a dedicated package. They will live in stream-sorting (forthcoming): mergeJoin / joinBy — key-based SQL-style join of sorted streams. Pre-condition: inputs sorted by the join key. union — sorted merge with duplicate elimination across streams. Distinct from mergeSorted (which keeps duplicates). intersection — emit values present in all input streams. difference — emit values in stream 0 not present in stream 1..N-1. stream-join itself stays scope-agnostic: it doesn't know what \"sorted\" means. The primitives and helpers here let stream-sorting build the above on top of select + sortedInsert."
+    },
+    {
+      "id": 92,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "zip(streams[, options])",
+      "anchor": "zipstreams-options",
+      "text": "The main component, exported as the package default. import zip from 'stream-join' returns this function — and import join from 'stream-join' is the same (1.x naming still works). For Web Streams: import zip from 'stream-join/web' — same options surface, ReadableStream in/out instead of Readable. Symmetric N→1 combine. Per round, pulls one value from every non-ended input stream concurrently via Promise.all; ended streams contribute null to the round's items array. The user's joinItems(sink, items) callback combines per-round values into zero or more output values (each yielded individually)."
+    },
+    {
+      "id": 93,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "Signature",
+      "anchor": "signature",
+      "text": "declare function zip (streams: S, options?: zip.JoinOptions ): TypedReadable ;"
+    },
+    {
+      "id": 94,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "Parameters",
+      "anchor": "parameters",
+      "text": "Parameters"
+    },
+    {
+      "id": 95,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "streams",
+      "anchor": "streams",
+      "text": "A non-empty array of object-mode Readable streams. The function throws TypeError if the array is empty or missing. The positional order of streams is preserved in every items array passed to joinItems and in the default output."
+    },
+    {
+      "id": 96,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "options",
+      "anchor": "options",
+      "text": "Optional object. Passed through to the underlying Readable (see Node's ReadableOptions) plus the custom properties below. objectMode is always true regardless of what the caller passes."
+    },
+    {
+      "id": 97,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "joinItems(sink, items)",
+      "anchor": "joinitemssink-items",
+      "text": "Optional callback. Called once per round with: sink — {push(value)}. Call sink.push(value) zero or more times to emit per-round output values. items — array of values, one per stream in positional order. null indicates the corresponding stream has ended. May be async: a returned thenable is awaited before the next round starts. Synchronous callbacks pay no microtask cost (the conditional-await pattern checks for a thenable first). Default: (sink, items) => sink.push(items) (emits the per-round items array as a single output value)."
+    },
+    {
+      "id": 98,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "skipEvents",
+      "anchor": "skipevents",
+      "text": "Accepted for backwards compatibility with 1.x. No-op in 2.x — errors are always propagated via the runtime puller's error path. The option remains in the type signature so callers that pass {skipEvents: true} for legacy reasons do not get a TypeScript error."
+    },
+    {
+      "id": 99,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "Return value",
+      "anchor": "return-value",
+      "text": "An object-mode Readable stream that emits the combined values. The output ends when every input stream has ended. If any input stream errors, the output emits 'error' with the original error and is destroyed."
+    },
+    {
+      "id": 100,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "Round semantics",
+      "anchor": "round-semantics",
+      "text": "A \"round\" is one iteration of the internal loop: For each non-ended stream, puller.next() is awaited concurrently via Promise.all. Per-stream results are inspected positionally; ended streams are marked and contribute null to the round's items. If every stream has ended this round, the output is closed. Otherwise, joinItems(sink, items) is invoked; each pushed value is yielded on the output. Backpressure flows through stream-chain's readableFrom: rounds are pulled only when the output's downstream consumer asks for more data."
+    },
+    {
+      "id": 101,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "Error handling",
+      "anchor": "error-handling",
+      "text": "If any input stream emits 'error', that error is propagated to the output's 'error' event with the original value preserved. The runtime puller (stream-chain/utils/streamPuller.js on the Node side, webStreamPuller.js on the Web side) surfaces the original value through its Promise rejection — no AbortError wrap. If multiple streams error in the same round, only the first-in-position error reaches the output. Errors from later positions are observable via direct 'error' listeners on the input streams themselves."
+    },
+    {
+      "id": 102,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "Examples",
+      "anchor": "examples",
+      "text": "Examples"
+    },
+    {
+      "id": 103,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "Default zip",
+      "anchor": "default-zip",
+      "text": "import zip from 'stream-join'; import {Readable} from 'node:stream'; zip([Readable.from([1, 2, 3]), Readable.from(['a', 'b', 'c'])]).on('data', x => console.log(x)); // [1, 'a'], [2, 'b'], [3, 'c']"
+    },
+    {
+      "id": 104,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "Mismatched lengths",
+      "anchor": "mismatched-lengths",
+      "text": "zip([Readable.from([1, 2, 3, 4]), Readable.from(['a', 'b'])]).on('data', x => console.log(x)); // [1, 'a'], [2, 'b'], [3, null], [4, null]"
+    },
+    {
+      "id": 105,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "Custom joinItems",
+      "anchor": "custom-joinitems",
+      "text": "zip([Readable.from(['a', 'b', 'c']), Readable.from(['x', 'y', 'z'])], { joinItems(sink, items) { sink.push(items.join('-')); } }).on('data', x => console.log(x)); // 'a-x', 'b-y', 'c-z'"
+    },
+    {
+      "id": 106,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "Filtering and emitting many per round",
+      "anchor": "filtering-and-emitting-many-per-round",
+      "text": "zip([Readable.from([1, 2, 3]), Readable.from([10, 20, 30])], { joinItems(sink, items) { if (items[0] % 2 === 0) { sink.push(items[0] + items[1]); sink.push(items[0] items[1]); } } }).on('data', x => console.log(x)); // 22, 40"
+    },
+    {
+      "id": 107,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "Async joinItems",
+      "anchor": "async-joinitems",
+      "text": "zip([s1, s2], { async joinItems(sink, items) { const enriched = await lookup(items[0]); sink.push({...enriched, paired: items[1]}); } });"
+    },
+    {
+      "id": 108,
+      "page": "zip",
+      "title": "zip(streams[, options])",
+      "heading": "Composition with stream-chain",
+      "anchor": "composition-with-stream-chain",
+      "text": "zip() returns a plain Readable, so it slots naturally as the first item in a stream-chain pipeline: import chain from 'stream-chain'; import zip from 'stream-join'; const pipeline = chain([ zip([Readable.from([1, 2, 3]), Readable.from([10, 20, 30])]), ([a, b]) => a + b, x => x 2 ]); pipeline.on('data', x => console.log(x)); // 22, 44, 66"
+    }
+  ]
+}

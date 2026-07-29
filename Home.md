@@ -1,6 +1,6 @@
 <!-- markdownlint-disable first-line-heading -->
 
-# Dashboard
+# stream-join
 
 [![Node.js CI][node-ci-img]][node-ci-url]
 [![NPM version][npm-img]][npm-url]
@@ -15,6 +15,10 @@
 `stream-join` is a toolkit of N→1 stream combinators — combine values from multiple streams into one, with proper backpressure handling. Four primitives cover the four useful control-flow shapes; a small set of helpers compose them into common merge patterns. Two flavors share a single algorithm per component: Node Streams ([`Readable`](https://nodejs.org/api/stream.html#stream_readable_streams)) via `stream-join`, Web Streams ([`ReadableStream`](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream)) via `stream-join/web`.
 
 `stream-join` is a lightweight ESM micro-package built on [`stream-chain`](https://www.npmjs.com/package/stream-chain) and [`nano-binary-search`](https://www.npmjs.com/package/nano-binary-search) — its only runtime dependencies. It is a sibling to [`stream-fork`](https://www.npmjs.com/package/stream-fork) and [`stream-json`](https://www.npmjs.com/package/stream-json) in the same family. Distributed under the New BSD license.
+
+# Search
+
+&#128269; **[Search this wiki](https://uhop.github.io/wiki-search/app/?wiki=uhop/stream-join)** &mdash; ranked, deep-linked search via [wiki-search](https://github.com/uhop/wiki-search); [install the bookmarklet](https://uhop.github.io/wiki-search/) to search in place. Fallback: [GitHub wiki search](https://github.com/search?q=repo%3Auhop%2Fstream-join&type=wikis).
 
 # Documentation
 
